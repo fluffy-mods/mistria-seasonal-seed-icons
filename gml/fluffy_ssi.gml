@@ -72,9 +72,9 @@ function fluffy_ssi_debug_print_value(key, value, depth) {
 	}
 }
 
-function fluffy_ssi_debug_print_struct(obj, max_depth = 3) {
+function fluffy_ssi_debug_print_struct(label, obj, max_depth = 3) {
 	// recursion has issues, we'll do a stack.
-	stack = [{key: "", obj, depth: 1}];
+	stack = [{key: label, obj, depth: 0}];
 	
 	while (array_length(stack) > 0) {
 		cur = array_pop(stack);
@@ -91,27 +91,23 @@ function fluffy_ssi_debug_print_struct(obj, max_depth = 3) {
 
 function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
 	mmapi_log_info("fluffy_ssi", "filter: ui.icon_node");
-	mmapi_log_info("fluffy_ssi", "val:");
-	fluffy_ssi_debug_print_struct(val, 1);
+	fluffy_ssi_debug_print_struct("val:", val, 1);
 	mmapi_log_info("fluffy_ssi", "");
 
 	var _item = struct_get(val, "item"); 
-
-	if (_item == undefined) { 
-		mmapi_log_info("fluffy_ssi", "item undefined!");
-	} else {
-		mmapi_log_info("fluffy_ssi", "item: ");
-		fluffy_ssi_debug_print_struct(_item, 1);
-
-		mmapi_log_info("fluffy_ssi", "item.prototype: ");
-		fluffy_ssi_debug_print_struct(_item.prototype, 3)
+	fluffy_ssi_debug_print_struct("item", _item);	
+	if (_item != undefined) { 
+		fluffy_ssi_debug_print_struct("item.prototpe", _item.prototype, 3)
 	}
 	
 	// is this a seed?
-	// if (!val.item.prototype.tags.contains("seed")) return;
+	if (!val.item.prototype.tags.contains("seed")) return;
+	mmapi_log_info("fluffy_ssi", "IS A SEED!");
 
 	// // what crop is this a seed for?
-	// var crop = val.item.prototype.crop_object;
+	var crop_id = val.item.prototype.crop_object;
+	var crop = OBJECT_PROTOTYPES[crop_id];
+	fluffy_ssi_debug_print_struct("crop", crop, 1);
 
 	// // add icons for each season
 	// var layout = centered_positions(4, 16, 2);
