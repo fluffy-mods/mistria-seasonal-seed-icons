@@ -1,0 +1,9 @@
+{ 
+    "name": "Seasonal Seed Icons",
+    "author": "Fluffy",
+    "version": "0.0.1",
+    "description": "Add a little season icon to seed bag icons.",
+    "minInstallerVersion": "0.14.1",
+    "manifestVersion": 1,
+    "requires_hooks": ["ui.item_node"]
+}

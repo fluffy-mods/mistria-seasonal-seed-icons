@@ -1,0 +1,80 @@
+global.__fluffy_ssi_state = undefined;
+
+function fluffy_ssi_get_state() {
+	if (global.__fluffy_ssi_state == undefined) { 
+		global.__fluffy_ssi_state = {
+			registered_hooks: undefined,
+			sprites: undefined
+		}
+	}
+
+	return global.__fluffy_ssi_state; 
+}
+
+function fluffy_ssi_initialize() {
+	mmapi_log_info("fluffy_ssi", "Starting initialization...");
+	var _state = fluffy_ssi_get_state();
+	
+	if (_state.registered_hooks == undefined) {
+		mmapi_log_info("fluffy_ssi", "Registering hooks...");
+		mmapi_filter("filter.node_item", fluffy_ssi_filter_node_icon);
+		
+		_state.registered_hooks = ["filter.node_item"];
+	}
+		
+	return _state.registered_hooks;
+}
+
+function fluffy_ssi_get_season_sprite(season) {
+	var _state = fluffy_ssi_get_state();
+	if (_state.sprites == undefined) { 
+		mmapi_log_info("fluffy_ssi", "Initializing sprites...");
+		_state.sprites = [
+				try_string_to_asset("spr_ui_journal_inventory_season_spring_icon"),
+				try_string_to_asset("spr_ui_journal_inventory_season_summer_icon"),
+				try_string_to_asset("spr_ui_journal_inventory_season_fall_icon"),
+				try_string_to_asset("spr_ui_journal_inventory_season_winter_icon")
+			]
+	}
+
+	if (season < 0 || season > 3) {
+		mmapi_warn_rate_limited("fluffy_ssi_get_season_sprite", "fluffy_ssi", "season index out of bounds: " + string(season));
+		return undefined;
+	}
+
+	return _state.sprites[season];
+}
+
+function fluffy_ssi_filter_node_icon(val, _ctx) {
+	var keys = struct_get_names(val);
+	mmapi_log_info("fluffy_ssi", "filter.node_icon" + typeof(val))
+	for (var i = 0; i < array_length(keys); i++){
+		mmapi_log_info("fluffy_ssi", keys[i] + typeof(val[keys[i]]));
+	}
+
+	// is this a seed?
+	// if (!val.item.prototype.tags.contains("seed")) return;
+
+	// // what crop is this a seed for?
+	// var crop = val.item.prototype.crop_object;
+
+	// // add icons for each season
+	// var layout = centered_positions(4, 16, 2);
+	// var index = 0;
+
+	// for (var i = 0; i < Season.LEN; i++){ 
+	// 	if (crop.prototype.seasons[Season[i]]){
+	// 		ANCHOR.sprite(val.node)
+	// 			.set_align(Align.LeftIn, Align.BottomIn)
+	// 			.set_sprite(fluffy_ssi_get_season_sprite(Season[i]))
+	// 			.set_x(layout[index])
+	// 			.set_z(0)
+	// 			.set_scale(0.5, 0.5);
+	// 		index += 1;
+	// 	}
+	// }
+}
+
+mmapi_mod_declare("fluffy_ssi", "0.0.1");
+mmapi_log_info("fluffy_ssi", "Fluffy Seasonal Seed Icons starting...");
+fluffy_ssi_initialize();
