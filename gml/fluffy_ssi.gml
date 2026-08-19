@@ -45,47 +45,49 @@ function fluffy_ssi_get_season_sprite(season) {
 	return _state.sprites[season];
 }
 
+function fluffy_ssi_debug_print_value(key, value, depth) {
+	_prefix = ""; 
+	for (var i = 0; i < depth; i++) {
+		_prefix = _prefix + "  ";
+	}
+	
+	switch (typeof(value)) {
+		case "undefined": 
+			mmapi_log_info("fluffy_ssi", _prefix + key + ": undefined");
+			break;
+		
+		case "int64":
+		case "string":
+		case "bool":
+		case "real": 
+			mmapi_log_info("fluffy_ssi", _prefix + key + ": <" + typeof(value) + "> " + string(value));
+			break;
+			
+		case "struct":
+			mmapi_log_info("fluffy_ssi", _prefix + key + ": <struct> ...");
+			break;
+			
+		default: 
+			mmapi_log_info("fluffy_ssi", _prefix + key + ": <" + typeof(value));
+	}
+}
+
 function fluffy_ssi_debug_print_struct(obj, max_depth = 3) {
-	prefix = function(depth) {
-		static _cache = {};
-		_prefix = struct_get(cache, depth);
-
-		if (_prefix == undefined) {
-			_prefix = ""; 
-			for (var i = 0; i < depth; i++) {
-				_prefix = _prefix + "  ";
-			}
-			_cache[@ depth] = _prefix;
-		}
-		return _prefix;		
-	}
-
+	// recursion has issues, we'll do a stack.
+	stack = ds_stack_create();
+	ds_stack_push(stack, {key: "", obj, depth: 1});
 	
-	
-
-	var key = "";
-	var val = undefined;
-	var val_type = "";
-	var keys = struct_get_names(obj); 
-	for (var i = 0; i < array_length(keys); i++) {
-		key = keys[i];
-		val = struct_get(obj, key);
-		val_type = typeof(val);
-		if (val_type == "struct") {
-			mmapi_log_info("fluffy_ssi", prefix + key + ": (" + val_type + ") ...");
-			if (cur_depth < max_depth) {
-				fluffy_ssi_debug_print_struct(val, max_depth, cur_depth + 1);
+	while (!ds_stack_empty(stack)) {
+		cur = ds_stack_pop(stack);
+		fluffy_ssi_debug_print_value(cur.key, cur.obj, cur.depth);
+		
+		if (typeof(cur.obj) == "struct" && cur.depth < max_depth){ 
+			var keys = struct_get_names(cur.obj);
+			for (var i = 0; i < array_length(keys); i++) {
+				ds_stack_push(stack, {key: keys[i], obj: struct_get(cur.obj, keys[i]), depth: cur.depth + 1});
 			}
-		} else if (val_type == "int64" || val_type == "string" || val_type == "bool" || val_type == "real") {
-			mmapi_log_info("fluffy_ssi", prefix + key + ": (" + val_type + ") " + string(val));
-		} else {
-			mmapi_log_info("fluffy_ssi", prefix + key + ": (" + val_type + ")");
 		}
 	}
-
-	// for some reason recursive calls of a function seem to share state? 
-	// note that this is probably then also throwing havoc with our for loops. 
-	cur_depth -= 1;
 }
 
 function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
