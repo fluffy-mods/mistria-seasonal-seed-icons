@@ -90,12 +90,35 @@ function fluffy_ssi_debug_print_struct(label, obj, max_depth = 3) {
 }
 
 function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
+	// todo: move to config
+	static _sprite_scale = 0.5;
+	static _sprite_width = sprite_get_width(fluffy_ssi_get_season_sprite(0)) * _sprite_scale;
+	static _margin = 1;
+
 	// is there an item?
 	if (val == undefined || struct_get(val, "item") == undefined || struct_get(val, "node") == undefined) return;
 	var _item = struct_get(val, "item"); 
+	var _node = struct_get(val, "node");
+
+	// attach a canvas to each node
+	var _canvas = struct_get(_node, "season_icons");
+
+	if (_canvas != undefined) {
+		// free current child nodes (seasonal icons)
+		if (!_item.prototype.tags.contains("seed") && array_length(_canvas.children) > 0) {
+			mmapi_log_info("fluffy_ssi", item_id_to_string(_item.item_id) + " has seasonal canvas with " + string(array_length(_canvas.children)) + " icons!");
+		}
+		ANCHOR.free_children(_canvas);
+	} else {
+		_canvas = ANCHOR.canvas(_node)
+			.set_align(Align.LeftIn, Align.BottomIn)
+			.set_size(_node.get_size());
+		_node.season_icons = _canvas;
+	}
 
 	// is the item a seed?
-	if (!_item.prototype.tags.contains("seed")) return;
+	if (!_item.prototype.tags.contains("seed")) { return; }
+
 	// fluffy_ssi_debug_print_struct("item", _item, 2);
 	// mmapi_log_info("fluffy_ssi", "Attaching icons for seed: " + item_id_to_string(_item.item_id) + ", " + object_id_to_string(_item.prototype.crop_object));
 
@@ -120,13 +143,8 @@ function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
 	}
 
 	// add icons for each season
-	var _sprite_scale = 0.5;
-	var _sprite_width = sprite_get_width(fluffy_ssi_get_season_sprite(0)) * _sprite_scale;
-	var _margin = 1;
 	var _x_pos = 0;
 	var _sprite = undefined;
-
-
 
 	for (var i = 0; i < Season.LEN; i++){ 
 		// fluffy_ssi_debug_print_struct(format("{Season}", i), _crop_node.seasons[i]);
@@ -135,7 +153,7 @@ function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
 			_sprite = fluffy_ssi_get_season_sprite(i);
 			// fluffy_ssi_debug_print_struct("sprite", _sprite);
 
-			ANCHOR.sprite(val.node)
+			ANCHOR.sprite(_canvas)
 				.set_align(Align.LeftIn, Align.BottomIn)
 				.set_sprite(_sprite)
 				.set_x(_x_pos)
