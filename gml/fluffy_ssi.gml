@@ -17,7 +17,7 @@ function fluffy_ssi_initialize() {
 	
 	if (_state.registered_hooks == undefined) {
 		mmapi_log_info("fluffy_ssi", "Registering hooks...");
-		mmapi_filter("filter.node_item", fluffy_ssi_filter_node_icon);
+		mmapi_filter("ui.item_node", fluffy_ssi_filter_ui_icon_node);
 		
 		_state.registered_hooks = ["filter.node_item"];
 	}
@@ -45,9 +45,10 @@ function fluffy_ssi_get_season_sprite(season) {
 	return _state.sprites[season];
 }
 
-function fluffy_ssi_filter_node_icon(val, _ctx) {
+function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
 	var keys = struct_get_names(val);
-	mmapi_log_info("fluffy_ssi", "filter.node_icon" + typeof(val))
+	mmapi_log_info("fluffy_ssi", "filter: ui.icon_node"+ typeof(val));
+	
 	for (var i = 0; i < array_length(keys); i++){
 		mmapi_log_info("fluffy_ssi", keys[i] + typeof(val[keys[i]]));
 	}
