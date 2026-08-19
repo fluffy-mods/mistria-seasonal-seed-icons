@@ -45,14 +45,29 @@ function fluffy_ssi_get_season_sprite(season) {
 	return _state.sprites[season];
 }
 
-function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
-	var keys = struct_get_names(val);
-	mmapi_log_info("fluffy_ssi", "filter: ui.icon_node"+ typeof(val));
-	
-	for (var i = 0; i < array_length(keys); i++){
-		mmapi_log_info("fluffy_ssi", keys[i] + typeof(val[keys[i]]));
+function fluffy_ssi_debug_print_struct(obj, max_depth = 3, cur_depth = 1) {
+	prefix = "";
+	for (var i = 0; i < cur_depth; i++) {
+		prefix = prefix + "  ";
 	}
 
+	var key = "";
+	var val = undefined;
+	var keys = struct_get_names(obj); 
+	for (var i = 0; i < array_length(keys); i++) {
+		key = keys[i];
+		val = struct_get(obj, key);
+		mmapi_log_info("fluffy_ssi", prefix + key + ": " + typeof(val));
+		if (typeof(val) == "struct" && cur_depth < max_depth) {
+			fluffy_ssi_debug_print_struct(val, max_depth = max_depth, cur_depth = cur_depth + 1);
+		}
+	}
+}
+
+function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
+	mmapi_log_info("fluffy_ssi", "filter: ui.icon_node");
+	fluffy_ssi_debug_print_struct(val);
+	
 	// is this a seed?
 	// if (!val.item.prototype.tags.contains("seed")) return;
 
