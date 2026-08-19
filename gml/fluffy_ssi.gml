@@ -74,17 +74,16 @@ function fluffy_ssi_debug_print_value(key, value, depth) {
 
 function fluffy_ssi_debug_print_struct(obj, max_depth = 3) {
 	// recursion has issues, we'll do a stack.
-	stack = ds_stack_create();
-	ds_stack_push(stack, {key: "", obj, depth: 1});
+	stack = [{key: "", obj, depth: 1}];
 	
-	while (!ds_stack_empty(stack)) {
-		cur = ds_stack_pop(stack);
+	while (array_length(stack) > 0) {
+		cur = array_pop(stack);
 		fluffy_ssi_debug_print_value(cur.key, cur.obj, cur.depth);
 		
 		if (typeof(cur.obj) == "struct" && cur.depth < max_depth){ 
 			var keys = struct_get_names(cur.obj);
 			for (var i = 0; i < array_length(keys); i++) {
-				ds_stack_push(stack, {key: keys[i], obj: struct_get(cur.obj, keys[i]), depth: cur.depth + 1});
+				array_push(stack, {key: keys[i], obj: struct_get(cur.obj, keys[i]), depth: cur.depth + 1});
 			}
 		}
 	}
