@@ -1,0 +1,2 @@
+# dev scripts I don't need to share or package for releases
+*.ps1

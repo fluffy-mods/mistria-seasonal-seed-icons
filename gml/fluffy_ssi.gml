@@ -90,40 +90,61 @@ function fluffy_ssi_debug_print_struct(label, obj, max_depth = 3) {
 }
 
 function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
-	mmapi_log_info("fluffy_ssi", "filter: ui.icon_node");
-	fluffy_ssi_debug_print_struct("val:", val, 1);
-	mmapi_log_info("fluffy_ssi", "");
-
+	// is there an item?
+	if (val == undefined || struct_get(val, "item") == undefined || struct_get(val, "node") == undefined) return;
 	var _item = struct_get(val, "item"); 
-	fluffy_ssi_debug_print_struct("item", _item);	
-	if (_item != undefined) { 
-		fluffy_ssi_debug_print_struct("item.prototpe", _item.prototype, 3)
-	}
-	
-	// is this a seed?
-	if (!val.item.prototype.tags.contains("seed")) return;
-	mmapi_log_info("fluffy_ssi", "IS A SEED!");
+
+	// is the item a seed?
+	if (!_item.prototype.tags.contains("seed")) return;
+	// fluffy_ssi_debug_print_struct("item", _item, 2);
+	// mmapi_log_info("fluffy_ssi", "Attaching icons for seed: " + item_id_to_string(_item.item_id) + ", " + object_id_to_string(_item.prototype.crop_object));
 
 	// // what crop is this a seed for?
-	var crop_id = val.item.prototype.crop_object;
-	var crop = OBJECT_PROTOTYPES[crop_id];
-	fluffy_ssi_debug_print_struct("crop", crop, 1);
+	var _crop_id = undefined;
+	var _crop_node = undefined;
+	try {
+		_crop_id = _item.prototype.crop_object;
+	} catch (e) { 
+		mmapi_log_info("fluffy_ssi", "Failed to get crop_id:" + string(e));
+	}
 
-	// // add icons for each season
-	// var layout = centered_positions(4, 16, 2);
-	// var index = 0;
+	try {
+		_crop_node = NODE_PROTOTYPES[_crop_id];
+		// fluffy_ssi_debug_print_struct("crop_node", _crop_node, 2);
+	} catch (e) {
+		mmapi_log_info("fluffy_ssi", "Failed to get crop node from id:" + string(e));
+	}
 
-	// for (var i = 0; i < Season.LEN; i++){ 
-	// 	if (crop.prototype.seasons[Season[i]]){
-	// 		ANCHOR.sprite(val.node)
-	// 			.set_align(Align.LeftIn, Align.BottomIn)
-	// 			.set_sprite(fluffy_ssi_get_season_sprite(Season[i]))
-	// 			.set_x(layout[index])
-	// 			.set_z(0)
-	// 			.set_scale(0.5, 0.5);
-	// 		index += 1;
-	// 	}
-	// }
+	if (_crop_node == undefined || _crop_node.seasons == undefined){
+		return;
+	}
+
+	// add icons for each season
+	var _sprite_scale = 0.5;
+	var _sprite_width = sprite_get_width(fluffy_ssi_get_season_sprite(0)) * _sprite_scale;
+	var _margin = 1;
+	var _x_pos = 0;
+	var _sprite = undefined;
+
+
+
+	for (var i = 0; i < Season.LEN; i++){ 
+		// fluffy_ssi_debug_print_struct(format("{Season}", i), _crop_node.seasons[i]);
+
+		if (_crop_node.seasons[i]){
+			_sprite = fluffy_ssi_get_season_sprite(i);
+			// fluffy_ssi_debug_print_struct("sprite", _sprite);
+
+			ANCHOR.sprite(val.node)
+				.set_align(Align.LeftIn, Align.BottomIn)
+				.set_sprite(_sprite)
+				.set_x(_x_pos)
+				.set_scale(0.5, 0.5)
+				.set_z(0);
+			
+			_x_pos += _sprite_width + _margin;
+		}
+	}
 }
 
 mmapi_mod_declare("fluffy_ssi", "0.0.1");
