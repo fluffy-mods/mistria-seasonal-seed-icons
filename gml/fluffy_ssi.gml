@@ -45,28 +45,66 @@ function fluffy_ssi_get_season_sprite(season) {
 	return _state.sprites[season];
 }
 
-function fluffy_ssi_debug_print_struct(obj, max_depth = 3, cur_depth = 1) {
-	prefix = "";
-	for (var i = 0; i < cur_depth; i++) {
-		prefix = prefix + "  ";
+function fluffy_ssi_debug_print_struct(obj, max_depth = 3) {
+	prefix = function(depth) {
+		static _cache = {};
+		_prefix = struct_get(cache, depth);
+
+		if (_prefix == undefined) {
+			_prefix = ""; 
+			for (var i = 0; i < depth; i++) {
+				_prefix = _prefix + "  ";
+			}
+			_cache[@ depth] = _prefix;
+		}
+		return _prefix;		
 	}
+
+	
+	
 
 	var key = "";
 	var val = undefined;
+	var val_type = "";
 	var keys = struct_get_names(obj); 
 	for (var i = 0; i < array_length(keys); i++) {
 		key = keys[i];
 		val = struct_get(obj, key);
-		mmapi_log_info("fluffy_ssi", prefix + key + ": " + typeof(val));
-		if (typeof(val) == "struct" && cur_depth < max_depth) {
-			fluffy_ssi_debug_print_struct(val, max_depth = max_depth, cur_depth = cur_depth + 1);
+		val_type = typeof(val);
+		if (val_type == "struct") {
+			mmapi_log_info("fluffy_ssi", prefix + key + ": (" + val_type + ") ...");
+			if (cur_depth < max_depth) {
+				fluffy_ssi_debug_print_struct(val, max_depth, cur_depth + 1);
+			}
+		} else if (val_type == "int64" || val_type == "string" || val_type == "bool" || val_type == "real") {
+			mmapi_log_info("fluffy_ssi", prefix + key + ": (" + val_type + ") " + string(val));
+		} else {
+			mmapi_log_info("fluffy_ssi", prefix + key + ": (" + val_type + ")");
 		}
 	}
+
+	// for some reason recursive calls of a function seem to share state? 
+	// note that this is probably then also throwing havoc with our for loops. 
+	cur_depth -= 1;
 }
 
 function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
 	mmapi_log_info("fluffy_ssi", "filter: ui.icon_node");
-	fluffy_ssi_debug_print_struct(val);
+	mmapi_log_info("fluffy_ssi", "val:");
+	fluffy_ssi_debug_print_struct(val, 1);
+	mmapi_log_info("fluffy_ssi", "");
+
+	var _item = struct_get(val, "item"); 
+
+	if (_item == undefined) { 
+		mmapi_log_info("fluffy_ssi", "item undefined!");
+	} else {
+		mmapi_log_info("fluffy_ssi", "item: ");
+		fluffy_ssi_debug_print_struct(_item, 1);
+
+		mmapi_log_info("fluffy_ssi", "item.prototype: ");
+		fluffy_ssi_debug_print_struct(_item.prototype, 3)
+	}
 	
 	// is this a seed?
 	// if (!val.item.prototype.tags.contains("seed")) return;
