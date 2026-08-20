@@ -93,7 +93,10 @@ function fluffy_ssi_filter_ui_icon_node(val, _ctx) {
 	// todo: move to config
 	static _sprite_scale = 0.5;
 	static _sprite_width = sprite_get_width(fluffy_ssi_get_season_sprite(0)) * _sprite_scale;
-	static _margin = 1;
+
+	// margin is only applied in between seasonal icons. A negative margin may actually look better
+    // especially for modded seeds plantable in 3 or more seasons. We'll try how 1/3rd overlap looks first.
+	static _margin = _sprite_width / -3;
 
 	// is there an item?
 	if (val == undefined || struct_get(val, "item") == undefined || struct_get(val, "node") == undefined) return;
